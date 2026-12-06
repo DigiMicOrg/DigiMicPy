@@ -1,6 +1,6 @@
 # DigiMicPy
 
-<img src="docs/logo.png" alt="DigiMic logo" width="56">
+<img src="docs/logo.svg" alt="DigiMic logo" width="56">
 
 DigiMicPy is a Python package for constructing and simulating microbial
 consumer-resource models. It provides validated MiCRM parameters, reproducible
