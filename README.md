@@ -73,8 +73,8 @@ unequal volumes and explicit potential colonists.
 
 ## Documentation
 
-- [DigiMicPy package documentation](https://digimic.org/)
-- [DigiMic platform documentation](https://digimicorg.github.io/) for the
+- [DigiMicPy package documentation](https://digimic.org/DigiMicPy/)
+- [DigiMic platform documentation](https://digimic.org/) for the
   project vision, shared workflows, package directory, training, team, funding,
   and general support
 
