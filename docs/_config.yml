@@ -3,7 +3,8 @@
 
 title: DigiMicPy
 copyright: "2026, DigiMic Collective"
-logo: logo.png
+logo: logo.svg
+# Exact copy of the approved SVG, Drive ID 1X5QNeyZA69T1Aq3zzTm8a5Hbmiote-Ev.
 
 only_build_toc_files: true
 
