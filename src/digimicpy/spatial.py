@@ -355,6 +355,7 @@ def _with_legacy_ids(
     ):
         return parameters
     return MiCRMParameters(
+        half_saturation=parameters.half_saturation,
         uptake=parameters.uptake,
         mortality=parameters.mortality,
         resource_supply=parameters.resource_supply,

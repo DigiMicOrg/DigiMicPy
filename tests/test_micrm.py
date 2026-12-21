@@ -21,6 +21,20 @@ class MiCRMDynamicsTests(unittest.TestCase):
 
         np.testing.assert_allclose(derivative, [31.2, -20.25, -10.85])
 
+    def test_saturating_flux_drives_growth_removal_and_leakage(self):
+        args = dict(uptake=[[2., 1.]], mortality=[0.], resource_supply=[0., 0.],
+                    resource_decay=[0., 0.], leakage=[[[0., .25], [0., 0.]]],
+                    leakage_fraction=[.25, 0.])
+        for k in ([4., np.inf], [[4., np.inf]]):
+            params = MiCRMParameters(**args, half_saturation=k)
+            self.assertFalse(params.half_saturation.flags.writeable)
+            self.assertNotEqual(params, MiCRMParameters(**args))
+            # At R=K the first flux halves to 12, of which 3 leak into resource 2.
+            np.testing.assert_allclose(micrm_rhs(0, [3., 4., 5.], params), [24., -12., -12.])
+        for invalid in ([1.], [0., 1.], [-1., 1.], [np.nan, 1.]):
+            with self.assertRaises(ValueError):
+                MiCRMParameters(**args, half_saturation=invalid)
+
     def test_rhs_is_independent_of_time(self):
         parameters = MiCRMParameters(
             uptake=[[1.0]],

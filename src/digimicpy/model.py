@@ -12,7 +12,7 @@ from numpy.typing import ArrayLike, NDArray
 FloatArray = NDArray[np.float64]
 
 
-def _float_array(name: str, values: ArrayLike) -> FloatArray:
+def _float_array(name: str, values: ArrayLike, *, allow_inf: bool = False) -> FloatArray:
     try:
         raw = np.asanyarray(values)
     except (TypeError, ValueError) as error:
@@ -24,7 +24,7 @@ def _float_array(name: str, values: ArrayLike) -> FloatArray:
     except (TypeError, ValueError) as error:
         raise ValueError(f"{name} must be a rectangular numeric array") from error
 
-    if not np.all(np.isfinite(array)):
+    if np.isnan(array).any() or (not allow_inf and np.isinf(array).any()):
         raise ValueError(f"{name} must contain only finite values")
     if np.any(array < 0.0):
         raise ValueError(f"{name} must contain only nonnegative values")
@@ -77,6 +77,7 @@ class MiCRMParameters:
     resource_decay: FloatArray
     leakage: FloatArray
     leakage_fraction: FloatArray
+    half_saturation: FloatArray | None
     consumer_ids: tuple[Hashable, ...] | None
     resource_ids: tuple[Hashable, ...] | None
 
@@ -89,6 +90,7 @@ class MiCRMParameters:
         leakage: ArrayLike,
         leakage_fraction: ArrayLike,
         *,
+        half_saturation: ArrayLike | None = None,
         consumer_ids: Iterable[Hashable] | None = None,
         resource_ids: Iterable[Hashable] | None = None,
     ) -> None:
@@ -142,6 +144,15 @@ class MiCRMParameters:
         ):
             raise ValueError("leakage row sums must match leakage_fraction")
 
+        constants = None
+        if half_saturation is not None:
+            constants = _float_array("half_saturation", half_saturation, allow_inf=True)
+            if constants.shape not in ((n_resources,), uptake_array.shape):
+                raise ValueError("half_saturation must be a resource vector or consumer-resource matrix")
+            if np.any(constants <= 0):
+                raise ValueError("half_saturation values must be positive")
+            _freeze(constants)
+
         validated_consumer_ids = _identifiers(
             "consumer_ids",
             consumer_ids,
@@ -153,6 +164,7 @@ class MiCRMParameters:
             n_resources,
         )
 
+        object.__setattr__(self, "half_saturation", constants)
         object.__setattr__(self, "uptake", _freeze(uptake_array))
         object.__setattr__(self, "mortality", _freeze(mortality_array))
         object.__setattr__(self, "resource_supply", _freeze(supply_array))
@@ -180,6 +192,7 @@ class MiCRMParameters:
         return (
             self.consumer_ids == other.consumer_ids
             and self.resource_ids == other.resource_ids
+            and np.array_equal(self.half_saturation, other.half_saturation)
             and all(
                 np.array_equal(left, right)
                 for left, right in zip(

@@ -58,6 +58,9 @@ def micrm_rhs(
         * resources[np.newaxis, :]
         * parameters.uptake
     )
+    if parameters.half_saturation is not None:
+        # Implicit solvers can probe negative concentrations during a step.
+        consumption /= 1.0 + np.maximum(resources, 0.0) / parameters.half_saturation
     consumer_growth = np.sum(
         consumption * (1.0 - parameters.leakage_fraction),
         axis=1,
