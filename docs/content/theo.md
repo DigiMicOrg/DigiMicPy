@@ -16,7 +16,7 @@ Microbial Consumer-Resource Model framework.
 
 ## Microbial Consumer-Resource Model
 
-For $N$ consumers and $M$ resources, DigiMicPy implements:
+For $N$ consumers and $M$ resources, the default linear model is
 
 $$
 \frac{dC_i}{dt}
@@ -31,6 +31,27 @@ $$
 + \sum_{i=1}^{N}\sum_{\beta=1}^{M}
 C_i u_{i\beta}R_\beta l_{i\beta\alpha}.
 $$
+
+### Optional saturating uptake
+
+Pass `half_saturation` to `MiCRMParameters` to replace every per-capita uptake
+term $u_{i\alpha}R_\alpha$ in both equations, including by-product production, with
+
+$$
+v_{i\alpha}(R_\alpha) =
+\frac{u_{i\alpha}R_\alpha}{1+R_\alpha/K_{i\alpha}}.
+$$
+
+Here $u_{i\alpha}$ is the low-concentration slope and the maximum uptake
+rate is $u_{i\alpha}K_{i\alpha}$. Supply positive constants in resource
+concentration units as a vector of length $M$ shared by all consumers or
+an $(N,M)$ matrix. Use `np.inf` for linear channels. Omitting the argument
+keeps all channels linear.
+
+`temperature_adjusted_parameters` multiplies each consumer's uptake slopes
+$u_{i\alpha}$ by its temperature scaling factor and keeps $K_{i\alpha}$ fixed.
+For finite $K_{i\alpha}$, the maximum uptake rate $u_{i\alpha}K_{i\alpha}$
+therefore scales by the same factor.
 
 Consumer biomass increases through retained resource uptake and decreases
 through maintenance or mortality. Resource dynamics combine external supply,

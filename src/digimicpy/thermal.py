@@ -243,6 +243,7 @@ def temperature_adjusted_parameters(
     )
 
     return MiCRMParameters(
+        half_saturation=parameters.half_saturation,
         uptake=parameters.uptake * uptake_scale[:, np.newaxis],
         mortality=parameters.mortality * mortality_scale,
         resource_supply=parameters.resource_supply,

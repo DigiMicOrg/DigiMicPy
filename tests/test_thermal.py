@@ -10,8 +10,9 @@ from digimicpy.thermal import (
 )
 
 
-def base_parameters() -> MiCRMParameters:
+def base_parameters(*, half_saturation=None) -> MiCRMParameters:
     return MiCRMParameters(
+        half_saturation=half_saturation,
         uptake=[[0.75, 0.25], [0.4, 0.6]],
         mortality=[0.1, 0.2],
         resource_supply=[1.0, 0.5],
@@ -138,6 +139,25 @@ class ThermalPerformanceTests(unittest.TestCase):
         np.testing.assert_allclose(adjusted.leakage, parameters.leakage)
         self.assertEqual(adjusted.consumer_ids, parameters.consumer_ids)
         self.assertEqual(adjusted.resource_ids, parameters.resource_ids)
+
+    def test_temperature_adjustment_preserves_half_saturation(self):
+        parameters = base_parameters(half_saturation=[[1., 2.], [3., 4.]])
+        adjusted = temperature_adjusted_parameters(
+            parameters,
+            293.15,
+            283.15,
+            uptake_activation_energy=[0.7, 0.8],
+            uptake_optimum_temperature=303.15,
+            uptake_deactivation_energy=3.5,
+            mortality_activation_energy=0.5,
+            mortality_optimum_temperature=306.15,
+            mortality_deactivation_energy=3.5,
+        )
+
+        self.assertFalse(np.allclose(adjusted.uptake, parameters.uptake))
+        np.testing.assert_array_equal(
+            adjusted.half_saturation, parameters.half_saturation
+        )
 
     def test_invalid_thermal_inputs_are_rejected(self):
         invalid_calls = (
