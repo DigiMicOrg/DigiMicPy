@@ -12,7 +12,9 @@ from numpy.typing import ArrayLike, NDArray
 FloatArray = NDArray[np.float64]
 
 
-def _float_array(name: str, values: ArrayLike, *, allow_inf: bool = False) -> FloatArray:
+def _float_array(
+    name: str, values: ArrayLike, *, allow_inf: bool = False
+) -> FloatArray:
     try:
         raw = np.asanyarray(values)
     except (TypeError, ValueError) as error:
@@ -100,7 +102,9 @@ class MiCRMParameters:
 
         n_consumers, n_resources = uptake_array.shape
         if n_consumers == 0 or n_resources == 0:
-            raise ValueError("uptake must describe at least one consumer and one resource")
+            raise ValueError(
+                "uptake must describe at least one consumer and one resource"
+            )
 
         mortality_array = _float_array("mortality", mortality)
         supply_array = _float_array("resource_supply", resource_supply)
@@ -148,7 +152,10 @@ class MiCRMParameters:
         if half_saturation is not None:
             constants = _float_array("half_saturation", half_saturation, allow_inf=True)
             if constants.shape not in ((n_resources,), uptake_array.shape):
-                raise ValueError("half_saturation must be a resource vector or consumer-resource matrix")
+                raise ValueError(
+                    "half_saturation must be a resource vector "
+                    "or consumer-resource matrix"
+                )
             if np.any(constants <= 0):
                 raise ValueError("half_saturation values must be positive")
             _freeze(constants)

@@ -60,7 +60,9 @@ class SpatialMiCRMTests(unittest.TestCase):
     def test_distance_connectivity_is_symmetric_with_zero_diagonal(self):
         connectivity = distance_connectivity([[0.0, 0.0], [3.0, 4.0]])
 
-        np.testing.assert_allclose(connectivity, [[0.0, np.exp(-5.0)], [np.exp(-5.0), 0.0]])
+        np.testing.assert_allclose(
+            connectivity, [[0.0, np.exp(-5.0)], [np.exp(-5.0), 0.0]]
+        )
 
     def test_disconnected_rhs_matches_independent_patch_dynamics(self):
         first = MiCRMParameters(
@@ -92,6 +94,23 @@ class SpatialMiCRMTests(unittest.TestCase):
         )
 
         np.testing.assert_allclose(derivative, expected)
+
+    def test_legacy_patch_ids_preserve_half_saturation(self):
+        # Unlabelled patches with no transport receive patch-local legacy IDs.
+        patch = MiCRMParameters(
+            uptake=[[2.0]],
+            half_saturation=[4.0],
+            mortality=[0.0],
+            resource_supply=[0.0],
+            resource_decay=[0.0],
+            leakage=[[[0.0]]],
+            leakage_fraction=[0.0],
+        )
+        derivative = spatial_micrm_rhs(
+            0.0, [[3.0, 4.0], [1.0, 4.0]], [patch, patch], np.zeros((2, 2))
+        )
+        # At R = K the per-capita flux is 4 in both patches.
+        np.testing.assert_allclose(derivative, [12.0, -12.0, 4.0, -4.0])
 
     def test_transport_is_mass_conserving_for_every_state_variable(self):
         derivative = spatial_micrm_rhs(

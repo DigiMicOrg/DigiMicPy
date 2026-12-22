@@ -48,6 +48,11 @@ concentration units as a vector of length $M$ shared by all consumers or
 an $(N,M)$ matrix. Use `np.inf` for linear channels. Omitting the argument
 keeps all channels linear.
 
+`temperature_adjusted_parameters` multiplies each consumer's uptake slopes
+$u_{i\alpha}$ by its temperature scaling factor and keeps $K_{i\alpha}$ fixed.
+For finite $K_{i\alpha}$, the maximum uptake rate $u_{i\alpha}K_{i\alpha}$
+therefore scales by the same factor.
+
 Consumer biomass increases through retained resource uptake and decreases
 through maintenance or mortality. Resource dynamics combine external supply,
 abiotic loss, direct consumption, and replenishment from metabolic by-products.
